@@ -47,6 +47,15 @@ export ROPD_VLLM_BASE_URL="${ROPD_VLLM_BASE_URL:-http://127.0.0.1:18080/v1}"
 export ROPD_VLLM_MODEL="${ROPD_VLLM_MODEL:-Qwen3-30B-A3B-Instruct-2507}"
 export ROPD_VLLM_API_KEY="${ROPD_VLLM_API_KEY:-EMPTY}"
 
+# Auto-convert aime-26 JSONL to parquet if val task is aime-26 and parquet is missing.
+if [[ "${ROPD_VAL_TASK}" == "aime-26" ]]; then
+    AIME26_PARQUET="$DATA_ROOT/aime-26/train.parquet"
+    if [[ ! -f "$AIME26_PARQUET" ]]; then
+        echo "Converting aime-26 dataset to parquet..."
+        uv run --no-sync python "$PROJECT_ROOT/scripts/convert_aime26.py"
+    fi
+fi
+
 cmd=(
     uv run --no-sync python -m verl.trainer.main_ppo
     --config-name ropd
